@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plazas en directo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE  live board for a projector: calm, legible from the back row, one thing moving at a time
+   IDEA   the departures board of the week: every workshop is a line that fills as people sign up
+   PICTURE rows with a fill bar per workshop, grouped by day; the bar that just changed glows once
+   COLOUR same as the sign-up page: white / ink #101828, violet for fill, red only for full, AI gradient only on the live dot
+   TYPE   Geist only; big tabular numbers for the totals
+   LAYOUT top: title + totals + filters; then days as columns on wide screens, a list on phones; activity feed on the right */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#0C0D12);--sub:light-dark(#F6F7F9,#14161D);--card:light-dark(#FFFFFF,#171922);
+--ink:light-dark(#101828,#F2F4F7);--mute:light-dark(#5D6677,#A3ABBA);--faint:light-dark(#98A2B3,#667085);
+--line:light-dark(#E7E9EE,#262A36);--vio:light-dark(#6941F5,#9B85FF);--vio2:light-dark(#EEEAFE,#2A2448);--bad:light-dark(#D92D20,#F97066);--ok:light-dark(#079455,#47CD89);
+--g1:#7C5CFF;--g2:#3BA7FF;--g3:#FF7AC6;--ease:cubic-bezier(.23,1,.32,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.08;font-weight:600}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1440px;margin:0 auto;padding:28px max(3vw,16px) 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+@media (max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:10px}
+.live i{width:9px;height:9px;border-radius:50%;background:conic-gradient(var(--g1),var(--g2),var(--g3),var(--g1));animation:pulse 2s var(--ease) infinite}
+.live.off i{background:var(--faint);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--g1) 45%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+h1{font-size:clamp(32px,4.4vw,56px)}
+.tot{display:flex;gap:clamp(20px,4vw,56px)}
+.tot div{display:grid}
+.tot b{font-size:clamp(34px,4.2vw,58px);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.tot span{color:var(--mute);font-size:14px;margin-top:6px}
+.filters{max-width:1440px;margin:0 auto;padding:18px max(3vw,16px) 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--sub);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;padding:7px 12px;font-size:14px;color:var(--mute);cursor:pointer;min-height:36px;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+select.g{height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font:inherit;font-size:14px;color:var(--ink)}
+.upd{margin-left:auto;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+</style>
+<header class="top">
+<div><div class="live" id="live"><i></i><span>Conectando…</span></div><h1>Plazas de la Setmana Informàtica</h1></div>
+<div class="tot" aria-live="polite"><div><b id="tIns">0</b><span>inscripciones</span></div><div><b id="tOcc">0%</b><span>de plazas ocupadas</span></div><div><b id="tFull">0</b><span>talleres completos</span></div></div>
+</header>
+<nav class="filters" aria-label="Filtros">
+<div class="seg" id="turno"><button aria-pressed="true" data-v="">Todo</button><button aria-pressed="false" data-v="t">Tardes</button><button aria-pressed="false" data-v="m">Mañanas</button></div>
+<select class="g" id="grupo" aria-label="Grupo"><option value="">Todos los grupos</option></select>
+<span class="upd" id="upd"></span>
+</nav>
+<style>
+.wrap{max-width:1440px;margin:0 auto;padding:20px max(3vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+@media (max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+.day{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 8px}
+.day h2{font-size:17px;display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.day h2 span{color:var(--faint);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+.r{padding:10px 6px;margin:0 -6px;border-top:1px solid var(--line);border-radius:10px;transition:background .6s var(--ease)}
+.r:first-of-type{border-top:0}
+.r.flash{animation:flash 1.8s var(--ease)}
+@keyframes flash{0%{background:var(--vio2)}100%{background:transparent}}
+.r .h{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:baseline}
+.r time{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r .n{font-weight:500;font-size:15px;line-height:1.3}
+.r .m{color:var(--mute);font-size:13px;margin:2px 0 8px 54px}
+.track{margin-left:54px;height:8px;border-radius:99px;background:var(--sub);overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--vio);transition:width .9s var(--ease)}
+.r.full .fill{background:var(--bad)}
+.r .c{margin:6px 0 0 54px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.r.full .c b{color:var(--bad)}
+.c b{font-weight:600;color:var(--ink)}
+.none{color:var(--faint);padding:40px 0;text-align:center;grid-column:1/-1}
+</style>
+<main class="wrap">
+<section class="days" id="days" aria-label="Talleres por día"><p class="none">Cargando talleres…</p></section>
+<style>
+.feed{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;position:sticky;top:16px}
+.feed h2{font-size:17px;margin-bottom:10px}
+.feed ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.feed li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:14px;animation:in .45s var(--ease) both}
+.feed li b{font-weight:600}
+.feed li time{color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}
+.feed .dot{width:8px;height:8px;border-radius:50%;background:var(--vio);margin-top:7px}
+.feed .empty{color:var(--faint);font-size:14px}
+@keyframes in{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+</style>
+<aside class="feed" aria-labelledby="ft"><h2 id="ft">Actividad</h2><ol id="feed"><li class="empty">Cuando alguien se inscriba, aparecerá aquí.</li></ol></aside>
+</main>
+<script>
+{
+const P=new URLSearchParams(location.search);
+const N8N=P.get('n8n')||'https://n8n.15-217-195-144.sslip.io';
+const RUTA=(P.get('ruta')||'setmana').replace(/[^\w-]/g,'');
+const URL_TALLERES=N8N+'/webhook/'+RUTA+'/talleres';
+const EVERY=Math.max(5,+(P.get('cada')||8))*1000;
+const DAYS={'2026-12-14':'Lunes 14','2026-12-15':'Martes 15','2026-12-16':'Miércoles 16','2026-12-17':'Jueves 17'};
+const ORDER=['1r DAW','2n DAW','1r DAM','2n DAM','1r ASIX','2n ASIX','IABD','1r SMX A','1r SMX B','2n SMX A','2n SMX B'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let T=[],prev=null,turno='',grupo='',feed=[];
+const gs=t=>String(t.grupos||'').split(',').map(s=>s.trim()).filter(Boolean);
+const short=s=>String(s).replace(/\s*\(.*\)$/,'').replace(/:.*$/,'');
+function now(){const d=new Date();return d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function totals(){const ins=T.reduce((a,t)=>a+t.inscritos,0),pl=T.reduce((a,t)=>a+t.plazas,0);
+$('#tIns').textContent=ins;$('#tOcc').textContent=(pl?Math.round(ins/pl*100):0)+'%';$('#tFull').textContent=T.filter(t=>t.plazas&&t.libres<=0).length}
+function render(changed){const list=T.filter(t=>(!turno||(turno==='t'?t.inicio>='14:00':t.inicio<'14:00'))&&(!grupo||gs(t).includes(grupo))).sort((a,b)=>(a.fecha+a.inicio).localeCompare(b.fecha+b.inicio));
+const el=$('#days');if(!list.length){el.innerHTML='<p class="none">No hay talleres con estos filtros.</p>';return}
+const by={};list.forEach(t=>(by[t.fecha]=by[t.fecha]||[]).push(t));
+el.innerHTML=Object.keys(by).sort().map(d=>{const L=by[d],i=L.reduce((a,t)=>a+t.inscritos,0);
+return `<article class="day"><h2>${esc(DAYS[d]||d)}<span>${i} inscritos</span></h2>${L.map(t=>{const p=t.plazas?Math.min(100,Math.round(t.inscritos/t.plazas*100)):0,full=t.plazas&&t.libres<=0;
+return `<div class="r${full?' full':''}${changed.has(t.id)?' flash':''}" data-id="${esc(t.id)}"><div class="h"><time>${esc(t.inicio)}</time><span class="n">${esc(t.taller)}</span></div><div class="m">${esc(t.aula)} · ${esc(t.grupos)}</div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="c"><span><b>${t.inscritos}</b> de ${t.plazas}</span><span>${full?'<b>Completo</b>':t.libres+' libres'}</span></div></div>`}).join('')}</article>`}).join('')}
+function drawFeed(){$('#feed').innerHTML=feed.length?feed.slice(0,12).map(f=>`<li><span class="dot" aria-hidden="true"></span><span>${f.n>1?`<b>${f.n} inscripciones</b>`:'<b>Nueva inscripción</b>'} en ${esc(f.t)}<br><time>${esc(f.at)}</time></span></li>`).join(''):'<li class="empty">Cuando alguien se inscriba, aparecerá aquí.</li>'}
+async function tick(){const live=$('#live');try{const r=await fetch(URL_TALLERES,{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw 0;const d=await r.json();if(!Array.isArray(d))throw 0;
+T=d.map(x=>({id:String(x.id),taller:String(x.taller),fecha:String(x.fecha),inicio:String(x.inicio),aula:String(x.aula||''),grupos:String(x.grupos||''),plazas:+x.plazas||0,inscritos:+x.inscritos||0,libres:+x.libres||0}));
+const changed=new Set();if(prev){for(const t of T){const before=prev[t.id]??0;if(t.inscritos>before){changed.add(t.id);feed.unshift({t:short(t.taller),n:t.inscritos-before,at:now()})}}}
+prev=Object.fromEntries(T.map(t=>[t.id,t.inscritos]));
+if(!$('#grupo').dataset.ok){const all=new Set(T.flatMap(gs));$('#grupo').insertAdjacentHTML('beforeend',ORDER.filter(g=>all.has(g)).map(g=>`<option>${esc(g)}</option>`).join(''));$('#grupo').dataset.ok=1}
+totals();render(changed);if(changed.size)drawFeed();
+live.className='live';live.querySelector('span').textContent='En directo';$('#upd').textContent='Actualizado a las '+now()}
+catch(e){live.className='live off';live.querySelector('span').textContent='Sin conexión, reintentando…';if(!T.length)$('#days').innerHTML='<p class="none">No se puede conectar con n8n. Comprueba que el workflow está activo.</p>'}
+setTimeout(tick,EVERY)}
+$('#turno').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;turno=b.dataset.v;$('#turno').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render(new Set())});
+$('#grupo').addEventListener('change',e=>{grupo=e.target.value;render(new Set())});
+tick();
+}
+</script>
+</body>
+</html>

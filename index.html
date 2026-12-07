@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setmana Informàtica 2026-27</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE  quiet, precise product UI; the assistant is the star, everything else steps back
+   IDEA   an AI-first event desk: you ask, it answers and signs you up; the form is the manual fallback
+   PICTURE the prompt bar, large, with a living gradient ring that breathes while the model thinks
+   COLOUR white / ink #101828, greys from slate, one AI gradient (violet→blue→pink) used only on the prompt, violet #6941F5 for actions
+   TYPE   Geist only, contrast by weight and size
+   LAYOUT centred hero prompt + conversation (720px), then form and programme side by side (1080px); phone: one column */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#0C0D12);--sub:light-dark(#F6F7F9,#14161D);--card:light-dark(#FFFFFF,#171922);
+--ink:light-dark(#101828,#F2F4F7);--mute:light-dark(#5D6677,#A3ABBA);--faint:light-dark(#98A2B3,#667085);
+--line:light-dark(#E7E9EE,#262A36);--vio:light-dark(#6941F5,#9B85FF);--ok:light-dark(#079455,#47CD89);--bad:light-dark(#D92D20,#F97066);
+--g1:#7C5CFF;--g2:#3BA7FF;--g3:#FF7AC6;--ease:cubic-bezier(.23,1,.32,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.08;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;max-width:1080px;margin:0 auto;padding:14px max(4vw,16px);flex-wrap:wrap}
+.brand{color:inherit;text-decoration:none}
+.nav{display:flex;align-items:center;gap:10px}
+.tabs{display:inline-flex;background:var(--sub);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabs a{color:var(--mute);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:9px;white-space:nowrap;transition:background .2s,color .2s}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.cta{background:var(--vio);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;white-space:nowrap;transition:transform .16s var(--ease),filter .2s}
+.cta:hover{filter:brightness(1.07)}.cta:active{transform:scale(.97)}
+.cta[aria-current=page]{box-shadow:0 0 0 4px color-mix(in srgb,var(--vio) 22%,transparent)}
+@media (max-width:640px){.nav{width:100%}.tabs{flex:1}.tabs a{flex:1;text-align:center;padding:8px 6px}#toPlazas{display:none}}
+.view{display:none}.view.on{display:block;animation:in .38s var(--ease) both}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.dot{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--g1),var(--g2),var(--g3),var(--g1))}
+
+.hero{max-width:760px;margin:0 auto;padding:clamp(40px,9vh,96px) max(4vw,16px) 24px;text-align:center}
+.hero h1{font-size:clamp(36px,6vw,60px);text-wrap:balance}
+.intro p{color:var(--mute);font-size:18px;margin:14px auto 0;max-width:46ch}
+/* the one bold thing: the prompt */
+.ask{position:relative;margin:36px auto 0;border-radius:22px;padding:1.5px;background:linear-gradient(110deg,var(--g1),var(--g2),var(--g3),var(--g1));background-size:300% 100%;box-shadow:0 10px 40px -12px color-mix(in srgb,var(--g1) 45%,transparent)}
+.ask.busy{animation:flow 2.4s linear infinite}
+.ask.busy::after{content:"";position:absolute;inset:-6px;border-radius:28px;background:inherit;filter:blur(18px);opacity:.35;z-index:-1;animation:breathe 2.4s var(--ease) infinite}
+@keyframes flow{to{background-position:300% 0}}
+@keyframes breathe{50%{opacity:.6}}
+.ask form{display:flex;align-items:flex-end;gap:8px;background:var(--card);border-radius:20.5px;padding:10px 10px 10px 20px}
+.ask textarea{flex:1;border:0;background:transparent;resize:none;font-size:17px;line-height:1.5;padding:10px 0;max-height:160px;outline:none}
+.ask textarea::placeholder{color:var(--faint)}
+.send{flex:none;width:44px;height:44px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;transition:transform .16s var(--ease),opacity .2s}
+.send:active{transform:scale(.94)}
+.send:disabled{opacity:.35;cursor:default}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--mute);cursor:pointer;transition:border-color .2s,color .2s,transform .16s var(--ease)}
+.chip:hover{border-color:color-mix(in srgb,var(--vio) 40%,var(--line));color:var(--ink)}
+.chip:active{transform:scale(.97)}
+</style>
+<header class="bar"><a class="brand" href="#" data-go="chat"><span class="dot" aria-hidden="true"></span>Setmana Informàtica</a>
+<nav class="nav" aria-label="Secciones"><div class="tabs"><a href="#" data-go="chat">Asistente</a><a href="#programa" data-go="prog">Programa</a><a id="toPlazas" href="plazas.html">Plazas en directo</a></div><a class="cta" href="#inscribete" data-go="form">Inscríbete</a></nav></header>
+<section class="hero view on" id="v-chat">
+<div class="intro"><h1>¿Qué tienes esta semana?</h1>
+<p>Pregunta por tu horario, un taller o un aula. El asistente consulta el programa y, si quieres, te inscribe.</p></div>
+<div class="conv" id="conv" aria-live="polite"></div>
+<div class="ask" id="ask">
+<form id="qf"><textarea id="q" rows="1" placeholder="Pregunta por tu horario o un taller…" aria-label="Escribe tu pregunta"></textarea>
+<button class="send" id="qs" type="submit" aria-label="Enviar" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+</div>
+<div class="chips" id="chips">
+<button class="chip" type="button">¿Qué tengo hoy? Soy de 2n DAW</button>
+<button class="chip" type="button">¿Dónde es Quantum computing?</button>
+<button class="chip" type="button">¿Quedan plazas en WebRTC?</button>
+<button class="chip" type="button">Quiero inscribirme a un taller</button>
+</div>
+</section>
+<style>
+.conv{display:flex;flex-direction:column;gap:16px;text-align:left;padding-bottom:8px}
+body.chat .intro,body.chat .chips{display:none}
+body.chat .hero.on{padding-top:8px;padding-bottom:20px;height:calc(100svh - var(--hh,64px));min-height:420px;display:flex;flex-direction:column}
+body.chat .conv{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:16px 4px 12px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 24px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 24px,#000 calc(100% - 12px),transparent)}
+body.chat .ask{margin-top:8px;width:100%;flex:none}
+.intro{animation:in .4s var(--ease) both}
+.conv:empty{display:none}
+.m{max-width:88%;animation:in .42s var(--ease) both;font-size:16px}
+.m.u{align-self:flex-end;background:var(--sub);border:1px solid var(--line);border-radius:18px 18px 6px 18px;padding:10px 16px}
+.m.a{align-self:flex-start;display:flex;gap:12px}
+.m.a .av{flex:none;width:28px;height:28px;border-radius:9px;background:conic-gradient(from 200deg,var(--g1),var(--g2),var(--g3),var(--g1));margin-top:2px}
+.m.a .tx{padding-top:3px}
+.m.a .tx p{margin:0 0 8px}.m.a .tx p:last-child{margin:0}
+.m.a .tx ul{margin:4px 0 8px;padding-left:20px}.m.a .tx li{margin:3px 0}
+.m.a .tx strong{font-weight:600}
+.m.err .tx{color:var(--bad)}
+.think{display:inline-block;font-weight:500;background:linear-gradient(90deg,var(--faint) 0%,var(--ink) 50%,var(--faint) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite}
+@keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes in{from{opacity:0;transform:translateY(8px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.reset{align-self:center;border:0;background:none;color:var(--faint);font-size:13px;cursor:pointer;padding:6px 10px;border-radius:8px}
+.reset:hover{color:var(--ink)}
+</style>
+<style>
+.views{padding:0 max(4vw,16px)}
+#v-form{max-width:520px;margin:clamp(24px,6vh,64px) auto 48px}
+#v-prog{max-width:820px;margin:clamp(24px,6vh,64px) auto 48px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.ph .lead{margin-bottom:0}
+#pgrupo{height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:15px;min-width:180px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.card h2{font-size:22px}
+.card .lead{color:var(--mute);font-size:15px;margin:6px 0 20px}
+.f{display:grid;gap:14px}
+.f label{display:grid;gap:6px;font-size:14px;font-weight:500}
+.f input,.f select{height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;transition:border-color .2s,box-shadow .2s}
+.f input:focus,.f select:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 4px color-mix(in srgb,var(--vio) 16%,transparent)}
+.f select:disabled{color:var(--faint)}
+.go{height:46px;border:0;border-radius:12px;background:var(--vio);color:#fff;font-weight:600;cursor:pointer;transition:transform .16s var(--ease),filter .2s}
+.go:hover{filter:brightness(1.06)}.go:active{transform:scale(.97)}.go:disabled{opacity:.5;cursor:default}
+.src{font-size:13px;color:var(--faint);margin:14px 0 0;display:flex;gap:8px;align-items:center}
+.src i{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.src.live i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+</style>
+<main class="views">
+<section class="card view" id="v-form" aria-labelledby="t1">
+<h2 id="t1">Inscríbete a un taller</h2>
+<p class="lead">Elige tu grupo y te enseñamos solo los talleres que te tocan. También puedes pedírselo al asistente.</p>
+<form class="f" id="f" novalidate>
+<label for="nombre">Nombre y apellidos<input id="nombre" autocomplete="name" required></label>
+<label for="email">Email<input id="email" type="email" autocomplete="email" required></label>
+<label for="grupo">Grupo<select id="grupo" required><option value="">Elige tu grupo</option></select></label>
+<label for="taller">Taller<select id="taller" required disabled><option value="">Primero, tu grupo</option></select></label>
+<button class="go" id="go" type="submit">Inscribirme</button>
+</form>
+<p class="src" id="src"><i></i><span>Cargando talleres…</span></p>
+</section>
+<style>
+.prog .lead{margin-bottom:8px}
+.day{padding:14px 0;border-top:1px solid var(--line)}
+.day:first-of-type{border-top:0}
+.day h3{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.it{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:7px 0}
+.it .h{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.it .w{font-weight:500}.it .w span{display:block;color:var(--mute);font-size:14px;font-weight:400}
+.it .p{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.it .p.low{color:var(--bad)}
+.empty{color:var(--faint);padding:28px 0;text-align:center}
+@media (max-width:520px){.it{grid-template-columns:52px minmax(0,1fr)}.it .p{grid-column:2}}
+</style>
+<section class="card prog view" id="v-prog" aria-labelledby="t2">
+<div class="ph"><div><h2 id="t2">Tu programa</h2>
+<p class="lead" id="pl">Elige tu grupo para ver tus talleres.</p></div><select id="pgrupo" aria-label="Tu grupo"><option value="">Elige tu grupo</option></select></div>
+<div id="prog"><p class="empty">Aquí aparecerán tus talleres, día a día.</p></div>
+</section>
+</main>
+<style>
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(440px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;font-size:15px;box-shadow:0 12px 32px -8px rgba(16,24,40,.35);animation:toast .5s var(--ease) both;z-index:9}
+.toast.out{animation:toastout .3s var(--ease) both}
+.toast b{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--ok);color:#fff;margin-top:1px}
+.toast.bad b{background:var(--bad)}
+@keyframes toast{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toastout{to{opacity:0;transform:translate(-50%,8px) scale(.98)}}
+body.chat footer,body.v-chat footer{display:none}
+footer{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--faint);font-size:13px}
+</style>
+<footer>Demo del taller «N8n para principiantes» · Hecho con n8n, Airtable y Gemini. Las plazas son de ejemplo.</footer>
+<script>
+{
+// ===== Configuración =====
+// Cada alumno puede usar sus propios webhooks sin tocar el código:
+//   index.html?ruta=alumno05&chat=ID-DE-SU-CHAT-TRIGGER
+const P=new URLSearchParams(location.search);
+const N8N=P.get('n8n')||'https://n8n.15-217-195-144.sslip.io';
+const RUTA=(P.get('ruta')||'setmana').replace(/[^\w-]/g,'');
+const CHAT=(P.get('chat')||'e3ed9bac-8df7-4639-89cd-2d6a3fef505b').replace(/[^\w-]/g,'');
+const URL_TALLERES=N8N+'/webhook/'+RUTA+'/talleres';
+const URL_INSCRIPCION=N8N+'/webhook/'+RUTA+'/inscripcion';
+const URL_CHAT=N8N+'/webhook/'+CHAT+'/chat';
+// =========================
+const LOCAL=[["T01","El fin de los problemas imposibles (Optimización en logística con ramificación y poda)","2026-12-14","16:30","17:30","Info2","1r DAW, 1r DAM",25],["T02","Taller Museo del Arcade","2026-12-14","16:30","17:30","Arcade (a concretar)","2n DAW",25],["T03","Being a pragmatic programmer","2026-12-14","18:00","19:30","Info4","2n DAW, 2n DAM",25],["T04","Taller Museo del Arcade","2026-12-14","18:00","19:00","Arcade (a concretar)","2n ASIX",25],["T05","Taller de música digital: informática musical y producción sonora","2026-12-14","18:30","20:00","Info1","1r DAW, 1r DAM",25],["T06","Programar en Lisp: recursividad y sus locuras","2026-12-15","15:30","17:30","Info1","1r DAW, 1r DAM",25],["T07","N8n para principiantes: automatización inteligente","2026-12-15","15:30","19:00","Info4","2n DAW, 2n DAM",25],["T08","Taller de vesprada de Cristóbal (ASIX)","2026-12-15","16:00","17:30","Info5","2n ASIX",25],["T09","Taller Museo del Arcade","2026-12-15","16:30","17:30","Arcade (a concretar)","1r ASIX",25],["T10","Crea chatbots personalizados en AWS","2026-12-15","17:00","20:00","Info3","IABD",25],["T11","Taller Museo del Arcade","2026-12-15","18:00","19:00","Arcade (a concretar)","1r DAW",25],["T12","Taller de música digital: informática musical y producción sonora","2026-12-15","18:00","20:00","Info1","1r ASIX, 2n ASIX",25],["T13","El fin de los problemas imposibles (Optimización en logística con ramificación y poda)","2026-12-15","19:00","20:00","Info4","2n DAW, 2n DAM",25],["T14","Programar en Lisp: recursividad y sus locuras","2026-12-16","15:30","17:30","Info1","1r ASIX, 2n ASIX",25],["T15","Crea chatbots personalizados en AWS","2026-12-16","15:30","19:00","Info4","2n DAW, 2n DAM",25],["T16","Taller Museo del Arcade","2026-12-16","16:30","17:30","Arcade (a concretar)","1r DAM",25],["T17","Comunicación para la empresa y para la vida","2026-12-16","18:00","19:00","Saló d'actes","1r DAW, 1r DAM, 1r ASIX",112],["T18","Introducción al aprendizaje por refuerzo","2026-12-16","18:00","20:00","Info3","IABD",25],["T19","Comunicación para la empresa y para la vida","2026-12-16","19:00","20:00","Saló d'actes","2n DAW, 2n DAM, 2n ASIX",112],["T20","Programa-me: concurs de programació","2026-12-17","15:30","19:00","Info2","1r DAW, 1r DAM",25],["T21","Quantum computing: fundamentos, aplicaciones y futuro profesional","2026-12-17","15:30","17:30","Info1","2n DAW, 2n DAM, 2n ASIX, IABD",25],["T22","Taller de vesprada de Cristóbal (ASIX)","2026-12-17","16:00","17:30","Info5","1r ASIX",25],["T23","Taller d'encriptació","2026-12-17","18:00","19:30","Info1","1r ASIX",25],["T24","WebRTC: sistema de videollamadas","2026-12-17","18:00","19:00","Info4","2n DAW, 2n DAM",25],["T25","Taller Museo del Arcade","2026-12-17","18:00","19:00","Arcade (a concretar)","IABD",25],["T26","Taller Museo del Arcade","2026-12-17","19:00","20:00","Arcade (a concretar)","2n DAM",25],["T27","Seguridad en dispositivos Android e iOS","2026-12-14","09:30","11:00","Info1","1r SMX A, 2n SMX A",25],["T28","Arduino: del cable al código","2026-12-14","09:30","11:00","Info3","1r SMX B",25],["T29","Creación de videojuegos con Construct 3","2026-12-14","09:30","11:00","Info4","2n SMX B",25],["T30","Arduino: del cable al código","2026-12-14","11:30","13:00","Info3","1r SMX A",25],["T31","Seguridad en dispositivos Android e iOS","2026-12-14","11:30","13:00","Info1","1r SMX B, 2n SMX B",25],["T32","Creación de videojuegos con Construct 3","2026-12-14","11:30","13:00","Info4","2n SMX A",25],["T33","Taller Museo del Arcade","2026-12-14","13:00","14:00","Arcade (a concretar)","1r SMX B",25],["T34","Programa-me SMX: concurs de programació","2026-12-15","09:00","11:00","Info2","2n SMX A, 2n SMX B",25],["T35","Ciberseguretat - Informàtica forense","2026-12-15","11:30","13:00","Info5","1r SMX A, 2n SMX A",25],["T36","Visita Dinapsis: el centro de innovación digital de Veolia para la gestión del agua y la resiliencia territorial","2026-12-15","11:30","14:00","Benidorm (Dinapsis)","1r SMX B, 2n SMX B",50],["T37","Taller Museo del Arcade","2026-12-15","13:00","14:00","Arcade (a concretar)","1r SMX A",25],["T38","Seguridad en dispositivos Windows y macOS","2026-12-16","09:30","11:00","Info1","1r SMX A, 2n SMX A",25],["T39","Creación de videojuegos con Construct 3","2026-12-16","09:30","11:00","Info4","1r SMX B",25],["T40","Arduino: del cable al código","2026-12-16","09:30","11:00","Info3","2n SMX B",25],["T41","Creación de videojuegos con Construct 3","2026-12-16","11:30","13:00","Info4","1r SMX A",25],["T42","Seguridad en dispositivos Windows y macOS","2026-12-16","11:30","13:00","Info1","1r SMX B, 2n SMX B",25],["T43","Arduino: del cable al código","2026-12-16","11:30","13:00","Info3","2n SMX A",25],["T44","Taller Museo del Arcade","2026-12-16","13:00","14:00","Arcade (a concretar)","2n SMX A, 2n SMX B",25],["T45","Ciberseguretat - Informàtica forense","2026-12-17","09:30","11:00","Info5","1r SMX B, 2n SMX B",25],["T46","Visita Dinapsis: el centro de innovación digital de Veolia para la gestión del agua y la resiliencia territorial","2026-12-17","10:00","11:30","Benidorm (Dinapsis)","1r SMX A, 2n SMX A",50],["T47","Quantum computing: fundamentos, aplicaciones y futuro profesional","2026-12-17","12:00","13:45","Info1","2n SMX A, 2n SMX B",25]].map(r=>({id:r[0],taller:r[1],fecha:r[2],inicio:r[3],fin:r[4],aula:r[5],grupos:r[6],plazas:r[7],libres:r[7]}));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS={'2026-12-14':'Lunes 14','2026-12-15':'Martes 15','2026-12-16':'Miércoles 16','2026-12-17':'Jueves 17'};
+const ORDER=['1r DAW','2n DAW','1r DAM','2n DAM','1r ASIX','2n ASIX','IABD','1r SMX A','1r SMX B','2n SMX A','2n SMX B'];
+let T=LOCAL;
+// ---------- toast
+let tt=null;function toast(msg,bad){document.querySelector('.toast')?.remove();clearTimeout(tt);const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.setAttribute('role','status');d.innerHTML=`<b aria-hidden="true">${bad?'!':'✓'}</b><span></span>`;d.querySelector('span').textContent=msg;document.body.appendChild(d);tt=setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),300)},4200)}
+// ---------- programa + formulario
+const gs=t=>String(t.grupos||'').split(',').map(s=>s.trim()).filter(Boolean);
+function fillGroups(){const all=new Set(T.flatMap(gs));const list=ORDER.filter(g=>all.has(g)).concat([...all].filter(g=>!ORDER.includes(g)).sort());const cur=$('#grupo').value;
+const opts='<option value="">Elige tu grupo</option>'+list.map(g=>`<option${g===cur?' selected':''}>${esc(g)}</option>`).join('');$('#grupo').innerHTML=opts;$('#pgrupo').innerHTML=opts}
+const mine=()=>{const g=$('#grupo').value;return T.filter(t=>gs(t).includes(g)).sort((a,b)=>(a.fecha+a.inicio).localeCompare(b.fecha+b.inicio))};
+function fillTalleres(){const g=$('#grupo').value,s=$('#taller');if(!g){s.disabled=true;s.innerHTML='<option value="">Primero, tu grupo</option>';return}
+const m=mine();s.disabled=!m.length;s.innerHTML='<option value="">Elige un taller</option>'+m.map(t=>`<option value="${esc(t.id)}"${t.libres<=0?' disabled':''}>${esc((DAYS[t.fecha]||t.fecha).split(' ')[0].slice(0,3))} ${esc(t.inicio)} · ${esc(t.taller)}${t.libres<=0?' (completo)':''}</option>`).join('')}
+function prog(){const g=$('#grupo').value,el=$('#prog');if(!g){$('#pl').textContent='Elige tu grupo para ver tus talleres.';el.innerHTML='<p class="empty">Aquí aparecerán tus talleres, día a día.</p>';return}
+const m=mine();$('#pl').textContent=`${m.length} talleres para ${g}.`;if(!m.length){el.innerHTML='<p class="empty">No hay talleres para este grupo.</p>';return}
+const by={};m.forEach(t=>(by[t.fecha]=by[t.fecha]||[]).push(t));
+el.innerHTML=Object.keys(by).sort().map(d=>`<div class="day"><h3>${esc(DAYS[d]||d)}</h3>${by[d].map(t=>`<div class="it"><span class="h">${esc(t.inicio)}</span><span class="w">${esc(t.taller)}<span>${esc(t.aula)} · hasta las ${esc(t.fin)}</span></span><span class="p${t.libres<=5?' low':''}">${t.libres} plazas</span></div>`).join('')}</div>`).join('')}
+function setGroup(g){$('#grupo').value=g;$('#pgrupo').value=g;fillTalleres();prog()}
+$('#grupo').addEventListener('change',e=>setGroup(e.target.value));
+$('#pgrupo').addEventListener('change',e=>setGroup(e.target.value));
+const VIEWS={chat:'v-chat',form:'v-form',prog:'v-prog'},HASH={form:'inscribete',prog:'programa'};
+function go(v,push){if(!VIEWS[v])v='chat';for(const k in VIEWS)document.getElementById(VIEWS[k]).classList.toggle('on',k===v);
+document.body.classList.toggle('v-chat',v==='chat');
+document.querySelectorAll('[data-go]').forEach(a=>{if(a.classList.contains('brand'))return;a.toggleAttribute('aria-current',a.dataset.go===v);if(a.dataset.go===v)a.setAttribute('aria-current','page')});
+if(push){const h=HASH[v]?'#'+HASH[v]:location.pathname+location.search;history.replaceState(null,'',HASH[v]?location.pathname+location.search+h:h)}
+window.scrollTo(0,0);if(v==='chat')q.focus()}
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.go,true)}));
+const fromHash=()=>go({inscribete:'form',programa:'prog'}[location.hash.slice(1)]||'chat');
+window.addEventListener('hashchange',fromHash);
+async function load(){const src=$('#src');try{const r=await fetch(URL_TALLERES,{signal:AbortSignal.timeout(7000)});if(!r.ok)throw 0;const d=await r.json();const a=Array.isArray(d)?d:[];if(!a.length)throw 0;
+T=a.map(x=>({id:String(x.id),taller:String(x.taller),fecha:String(x.fecha),inicio:String(x.inicio),fin:String(x.fin),aula:String(x.aula||''),grupos:String(x.grupos||''),plazas:+x.plazas||0,libres:+x.libres||0}));
+src.className='src live';src.querySelector('span').textContent='Plazas en directo'}catch(e){T=LOCAL;src.className='src';src.querySelector('span').textContent='Sin conexión: talleres de la planificación, sin plazas en directo'}
+fillGroups();fillTalleres();prog()}
+$('#f').addEventListener('submit',async e=>{e.preventDefault();
+const data={nombre:$('#nombre').value.trim(),email:$('#email').value.trim(),grupo:$('#grupo').value,tallerId:$('#taller').value};
+if(!data.nombre||!/^\S+@\S+\.\S+$/.test(data.email)||!data.grupo||!data.tallerId){toast('Falta algo: nombre, un email válido, tu grupo y el taller.',true);return}
+const b=$('#go');b.disabled=true;b.textContent='Inscribiendo…';
+try{const r=await fetch(URL_INSCRIPCION,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});const d=await r.json().catch(()=>({}));
+if(r.ok&&d.ok){toast(d.mensaje||'Inscrito.');const t=T.find(x=>x.id===data.tallerId);if(t&&typeof d.libres==='number')t.libres=d.libres;fillTalleres();prog()}else toast(d.mensaje||'No se ha podido completar la inscripción.',true)}
+catch(err){toast('No hay conexión con el servidor. Vuelve a intentarlo.',true)}
+b.disabled=false;b.textContent='Inscribirme'});
+// ---------- chat
+let sid;try{sid=localStorage.getItem('setmana-sid')}catch(e){}
+if(!sid){sid='web-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('setmana-sid',sid)}catch(e){}}
+const conv=$('#conv'),q=$('#q'),qs=$('#qs'),ask=$('#ask');
+function md(s){const lines=esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').split('\n');let out='',ul=false;
+for(const l of lines){const m=l.match(/^\s*[*-]\s+(.*)/);if(m){if(!ul){out+='<ul>';ul=true}out+=`<li>${m[1]}</li>`}else{if(ul){out+='</ul>';ul=false}if(l.trim())out+=`<p>${l}</p>`}}return out+(ul?'</ul>':'')}
+function add(role,html,cls){const d=document.createElement('div');d.className='m '+role+(cls?' '+cls:'');d.innerHTML=role==='u'?esc(html):`<span class="av" aria-hidden="true"></span><div class="tx">${html}</div>`;
+const r=conv.querySelector('.reset');conv.insertBefore(d,r||null);if(!r){const b=document.createElement('button');b.className='reset';b.type='button';b.textContent='Nueva conversación';b.onclick=newChat;conv.appendChild(b)}
+document.body.classList.add('chat');requestAnimationFrame(()=>conv.scrollTo({top:conv.scrollHeight,behavior:'smooth'}));return d}
+function newChat(){conv.innerHTML='';document.body.classList.remove('chat');window.scrollTo({top:0,behavior:'smooth'});sid='web-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('setmana-sid',sid)}catch(e){}q.focus()}
+async function send(text){text=text.trim();if(!text||ask.classList.contains('busy'))return;add('u',text);q.value='';grow();qs.disabled=true;ask.classList.add('busy');
+const w=add('a','<span class="think">Consultando el programa…</span>');
+try{const r=await fetch(URL_CHAT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'sendMessage',sessionId:sid,chatInput:text}),signal:AbortSignal.timeout(60000)});
+const d=await r.json();const out=d.output||d.text||(Array.isArray(d)&&d[0]?.output)||'';if(!r.ok||!out)throw 0;w.querySelector('.tx').innerHTML=md(out);conv.scrollTo({top:conv.scrollHeight,behavior:'smooth'});
+if(/hecho|inscrit/i.test(out))load()}
+catch(e){w.classList.add('err');w.querySelector('.tx').textContent='El asistente no responde ahora mismo. Prueba en un momento o usa el formulario.'}
+ask.classList.remove('busy');qs.disabled=!q.value.trim();q.focus()}
+function grow(){q.style.height='auto';q.style.height=Math.min(q.scrollHeight,160)+'px';qs.disabled=!q.value.trim()||ask.classList.contains('busy')}
+q.addEventListener('input',grow);
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(q.value)}});
+$('#qf').addEventListener('submit',e=>{e.preventDefault();send(q.value)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)send(b.textContent)});
+$('#toPlazas').href='plazas.html'+location.search;
+const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('.bar').offsetHeight+'px');hh();addEventListener('resize',hh);
+fromHash();
+load();
+}
+</script>
+</body>
+</html>
