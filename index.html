@@ -65,7 +65,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .chip:active{transform:scale(.97)}
 </style>
 <header class="bar"><a class="brand" href="#" data-go="chat"><span class="dot" aria-hidden="true"></span>Setmana Informàtica</a>
-<nav class="nav" aria-label="Secciones"><div class="tabs"><a href="#" data-go="chat">Asistente</a><a href="#programa" data-go="prog">Programa</a><a id="toPlazas" href="plazas.html">Plazas en directo</a></div><a class="cta" href="#inscribete" data-go="form">Inscríbete</a></nav></header>
+<nav class="nav" aria-label="Secciones"><div class="tabs"><a href="#" data-go="chat">Asistente</a><a href="#programa" data-go="prog">Programa</a><a href="#ropa" data-go="ropa">Ropa</a><a id="toPlazas" href="plazas.html">Plazas en directo</a></div><a class="cta" href="#inscribete" data-go="form">Inscríbete</a></nav></header>
 <section class="hero view on" id="v-chat">
 <div class="intro"><h1>¿Qué tienes esta semana?</h1>
 <p>Pregunta por tu horario, un taller o un aula. El asistente consulta el programa y, si quieres, te inscribe.</p></div>
@@ -156,6 +156,60 @@ body.chat .ask{margin-top:8px;width:100%;flex:none}
 <p class="lead" id="pl">Elige tu grupo para ver tus talleres.</p></div><select id="pgrupo" aria-label="Tu grupo"><option value="">Elige tu grupo</option></select></div>
 <div id="prog"><p class="empty">Aquí aparecerán tus talleres, día a día.</p></div>
 </section>
+<style>
+#v-ropa{max-width:820px;margin:clamp(24px,6vh,64px) auto 48px}
+#v-ropa.on{display:grid;gap:20px}
+.mx{margin:4px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mx .r{display:grid;grid-template-columns:minmax(0,1fr) repeat(6,58px);gap:6px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.mx .r:first-child{border-top:0}
+.mx .hd{background:var(--sub);font-size:13px;font-weight:600;color:var(--mute);padding:8px 12px}
+.mx .hd span{text-align:center}
+.mx .pn{font-weight:500;font-size:15px}
+.mx .pn small{display:block;color:var(--faint);font-size:13px;font-weight:400}
+.mx label{display:block}
+.mx .sz{display:none}
+.mx input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:center;font-size:16px;font-variant-numeric:tabular-nums;padding:0 2px;-moz-appearance:textfield;transition:border-color .2s,background .2s,box-shadow .2s}
+.mx input::-webkit-inner-spin-button,.mx input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.mx input::placeholder{color:var(--faint)}
+.mx input:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 4px color-mix(in srgb,var(--vio) 16%,transparent)}
+.mx input.has{border-color:color-mix(in srgb,var(--vio) 55%,var(--line));background:color-mix(in srgb,var(--vio) 7%,var(--bg));font-weight:600}
+.rsend{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rsend p{margin:0;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.rsend .go{padding:0 22px}
+@media (max-width:600px){.mx .hd{display:none}.mx .r{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:8px}.mx .pn{grid-column:1/-1}.mx .sz{display:block;text-align:center;font-size:12px;color:var(--mute);margin-bottom:3px}}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn2{height:38px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;font-size:14px;font-weight:500;cursor:pointer;transition:border-color .2s,transform .16s var(--ease)}
+.btn2:hover{border-color:color-mix(in srgb,var(--vio) 40%,var(--line))}.btn2:active{transform:scale(.97)}
+.btn2.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tot{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;margin-top:4px}
+.tot th,.tot td{padding:9px 6px;text-align:center;border-top:1px solid var(--line)}
+.tot thead th{border-top:0;font-size:13px;color:var(--mute);font-weight:600}
+.tot th:first-child,.tot td:first-child{text-align:left;padding-left:0}
+.tot td.z{color:var(--line)}
+.tot tfoot td{font-weight:600}
+.tot .s{font-weight:600}
+.twrap{overflow-x:auto}
+.pf{margin:18px 0 0;padding:0;list-style:none}.pf ul.pf{margin:0}
+.pf li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.pf li b{font-weight:600}.pf li span{color:var(--mute);grid-column:1/-1}.pf li time{color:var(--faint);font-size:13px}
+.pf h3{font-size:14px;color:var(--mute);margin:0 0 6px}
+</style>
+<section class="view" id="v-ropa" aria-labelledby="t3">
+<div class="card">
+<h2 id="t3">Ropa del departamento</h2>
+<p class="lead">Escribe cuántas quieres de cada prenda en su talla. Si vuelves a enviar con tu mismo nombre, se sustituye tu pedido anterior.</p>
+<form class="f" id="rf" novalidate>
+<label for="rnombre">Tu nombre y apellidos<input id="rnombre" autocomplete="name" required></label>
+<div class="mx" id="mx" role="group" aria-label="Prendas y tallas"></div>
+<div class="rsend"><p id="rcount">Aún no has elegido nada.</p><button class="go" id="rgo" type="submit">Enviar pedido</button></div>
+</form>
+</div>
+<div class="card">
+<div class="ph"><div><h2>Pedido completo</h2><p class="lead" id="rlead">Todo lo que lleva pedido el departamento, listo para pasarlo a quien hace la ropa.</p></div>
+<div class="acts"><button class="btn2 main" id="rcopy" type="button">Copiar pedido</button><button class="btn2" id="rtsv" type="button">Copiar para Excel</button></div></div>
+<div id="rres"><p class="empty">Cargando pedido…</p></div>
+</div>
+</section>
 </main>
 <style>
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(440px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;font-size:15px;box-shadow:0 12px 32px -8px rgba(16,24,40,.35);animation:toast .5s var(--ease) both;z-index:9}
@@ -180,6 +234,8 @@ const CHAT=(P.get('chat')||'e3ed9bac-8df7-4639-89cd-2d6a3fef505b').replace(/[^\w
 const URL_TALLERES=N8N+'/webhook/'+RUTA+'/talleres';
 const URL_INSCRIPCION=N8N+'/webhook/'+RUTA+'/inscripcion';
 const URL_CHAT=N8N+'/webhook/'+CHAT+'/chat';
+const URL_ROPA=N8N+'/webhook/'+RUTA+'/ropa';
+const URL_ROPA_RESUMEN=N8N+'/webhook/'+RUTA+'/ropa/resumen';
 // =========================
 const LOCAL=[["T01","El fin de los problemas imposibles (Optimización en logística con ramificación y poda)","2026-12-14","16:30","17:30","Info2","1r DAW, 1r DAM",25],["T02","Taller Museo del Arcade","2026-12-14","16:30","17:30","Arcade (a concretar)","2n DAW",25],["T03","Being a pragmatic programmer","2026-12-14","18:00","19:30","Info4","2n DAW, 2n DAM",25],["T04","Taller Museo del Arcade","2026-12-14","18:00","19:00","Arcade (a concretar)","2n ASIX",25],["T05","Taller de música digital: informática musical y producción sonora","2026-12-14","18:30","20:00","Info1","1r DAW, 1r DAM",25],["T06","Programar en Lisp: recursividad y sus locuras","2026-12-15","15:30","17:30","Info1","1r DAW, 1r DAM",25],["T07","N8n para principiantes: automatización inteligente","2026-12-15","15:30","19:00","Info4","2n DAW, 2n DAM",25],["T08","Taller de vesprada de Cristóbal (ASIX)","2026-12-15","16:00","17:30","Info5","2n ASIX",25],["T09","Taller Museo del Arcade","2026-12-15","16:30","17:30","Arcade (a concretar)","1r ASIX",25],["T10","Crea chatbots personalizados en AWS","2026-12-15","17:00","20:00","Info3","IABD",25],["T11","Taller Museo del Arcade","2026-12-15","18:00","19:00","Arcade (a concretar)","1r DAW",25],["T12","Taller de música digital: informática musical y producción sonora","2026-12-15","18:00","20:00","Info1","1r ASIX, 2n ASIX",25],["T13","El fin de los problemas imposibles (Optimización en logística con ramificación y poda)","2026-12-15","19:00","20:00","Info4","2n DAW, 2n DAM",25],["T14","Programar en Lisp: recursividad y sus locuras","2026-12-16","15:30","17:30","Info1","1r ASIX, 2n ASIX",25],["T15","Crea chatbots personalizados en AWS","2026-12-16","15:30","19:00","Info4","2n DAW, 2n DAM",25],["T16","Taller Museo del Arcade","2026-12-16","16:30","17:30","Arcade (a concretar)","1r DAM",25],["T17","Comunicación para la empresa y para la vida","2026-12-16","18:00","19:00","Saló d'actes","1r DAW, 1r DAM, 1r ASIX",112],["T18","Introducción al aprendizaje por refuerzo","2026-12-16","18:00","20:00","Info3","IABD",25],["T19","Comunicación para la empresa y para la vida","2026-12-16","19:00","20:00","Saló d'actes","2n DAW, 2n DAM, 2n ASIX",112],["T20","Programa-me: concurs de programació","2026-12-17","15:30","19:00","Info2","1r DAW, 1r DAM",25],["T21","Quantum computing: fundamentos, aplicaciones y futuro profesional","2026-12-17","15:30","17:30","Info1","2n DAW, 2n DAM, 2n ASIX, IABD",25],["T22","Taller de vesprada de Cristóbal (ASIX)","2026-12-17","16:00","17:30","Info5","1r ASIX",25],["T23","Taller d'encriptació","2026-12-17","18:00","19:30","Info1","1r ASIX",25],["T24","WebRTC: sistema de videollamadas","2026-12-17","18:00","19:00","Info4","2n DAW, 2n DAM",25],["T25","Taller Museo del Arcade","2026-12-17","18:00","19:00","Arcade (a concretar)","IABD",25],["T26","Taller Museo del Arcade","2026-12-17","19:00","20:00","Arcade (a concretar)","2n DAM",25],["T27","Seguridad en dispositivos Android e iOS","2026-12-14","09:30","11:00","Info1","1r SMX A, 2n SMX A",25],["T28","Arduino: del cable al código","2026-12-14","09:30","11:00","Info3","1r SMX B",25],["T29","Creación de videojuegos con Construct 3","2026-12-14","09:30","11:00","Info4","2n SMX B",25],["T30","Arduino: del cable al código","2026-12-14","11:30","13:00","Info3","1r SMX A",25],["T31","Seguridad en dispositivos Android e iOS","2026-12-14","11:30","13:00","Info1","1r SMX B, 2n SMX B",25],["T32","Creación de videojuegos con Construct 3","2026-12-14","11:30","13:00","Info4","2n SMX A",25],["T33","Taller Museo del Arcade","2026-12-14","13:00","14:00","Arcade (a concretar)","1r SMX B",25],["T34","Programa-me SMX: concurs de programació","2026-12-15","09:00","11:00","Info2","2n SMX A, 2n SMX B",25],["T35","Ciberseguretat - Informàtica forense","2026-12-15","11:30","13:00","Info5","1r SMX A, 2n SMX A",25],["T36","Visita Dinapsis: el centro de innovación digital de Veolia para la gestión del agua y la resiliencia territorial","2026-12-15","11:30","14:00","Benidorm (Dinapsis)","1r SMX B, 2n SMX B",50],["T37","Taller Museo del Arcade","2026-12-15","13:00","14:00","Arcade (a concretar)","1r SMX A",25],["T38","Seguridad en dispositivos Windows y macOS","2026-12-16","09:30","11:00","Info1","1r SMX A, 2n SMX A",25],["T39","Creación de videojuegos con Construct 3","2026-12-16","09:30","11:00","Info4","1r SMX B",25],["T40","Arduino: del cable al código","2026-12-16","09:30","11:00","Info3","2n SMX B",25],["T41","Creación de videojuegos con Construct 3","2026-12-16","11:30","13:00","Info4","1r SMX A",25],["T42","Seguridad en dispositivos Windows y macOS","2026-12-16","11:30","13:00","Info1","1r SMX B, 2n SMX B",25],["T43","Arduino: del cable al código","2026-12-16","11:30","13:00","Info3","2n SMX A",25],["T44","Taller Museo del Arcade","2026-12-16","13:00","14:00","Arcade (a concretar)","2n SMX A, 2n SMX B",25],["T45","Ciberseguretat - Informàtica forense","2026-12-17","09:30","11:00","Info5","1r SMX B, 2n SMX B",25],["T46","Visita Dinapsis: el centro de innovación digital de Veolia para la gestión del agua y la resiliencia territorial","2026-12-17","10:00","11:30","Benidorm (Dinapsis)","1r SMX A, 2n SMX A",50],["T47","Quantum computing: fundamentos, aplicaciones y futuro profesional","2026-12-17","12:00","13:45","Info1","2n SMX A, 2n SMX B",25]].map(r=>({id:r[0],taller:r[1],fecha:r[2],inicio:r[3],fin:r[4],aula:r[5],grupos:r[6],plazas:r[7],libres:r[7]}));
 const $=s=>document.querySelector(s);
@@ -203,14 +259,14 @@ el.innerHTML=Object.keys(by).sort().map(d=>`<div class="day"><h3>${esc(DAYS[d]||
 function setGroup(g){$('#grupo').value=g;$('#pgrupo').value=g;fillTalleres();prog()}
 $('#grupo').addEventListener('change',e=>setGroup(e.target.value));
 $('#pgrupo').addEventListener('change',e=>setGroup(e.target.value));
-const VIEWS={chat:'v-chat',form:'v-form',prog:'v-prog'},HASH={form:'inscribete',prog:'programa'};
+const VIEWS={chat:'v-chat',form:'v-form',prog:'v-prog',ropa:'v-ropa'},HASH={form:'inscribete',prog:'programa',ropa:'ropa'};
 function go(v,push){if(!VIEWS[v])v='chat';for(const k in VIEWS)document.getElementById(VIEWS[k]).classList.toggle('on',k===v);
 document.body.classList.toggle('v-chat',v==='chat');
 document.querySelectorAll('[data-go]').forEach(a=>{if(a.classList.contains('brand'))return;a.toggleAttribute('aria-current',a.dataset.go===v);if(a.dataset.go===v)a.setAttribute('aria-current','page')});
 if(push){const h=HASH[v]?'#'+HASH[v]:location.pathname+location.search;history.replaceState(null,'',HASH[v]?location.pathname+location.search+h:h)}
-window.scrollTo(0,0);if(v==='chat')q.focus()}
+window.scrollTo(0,0);if(v==='chat')q.focus();if(v==='ropa')ropaResumen()}
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.go,true)}));
-const fromHash=()=>go({inscribete:'form',programa:'prog'}[location.hash.slice(1)]||'chat');
+const fromHash=()=>go({inscribete:'form',programa:'prog',ropa:'ropa'}[location.hash.slice(1)]||'chat');
 window.addEventListener('hashchange',fromHash);
 async function load(){const src=$('#src');try{const r=await fetch(URL_TALLERES,{signal:AbortSignal.timeout(7000)});if(!r.ok)throw 0;const d=await r.json();const a=Array.isArray(d)?d:[];if(!a.length)throw 0;
 T=a.map(x=>({id:String(x.id),taller:String(x.taller),fecha:String(x.fecha),inicio:String(x.inicio),fin:String(x.fin),aula:String(x.aula||''),grupos:String(x.grupos||''),plazas:+x.plazas||0,libres:+x.libres||0}));
@@ -246,6 +302,40 @@ q.addEventListener('input',grow);
 q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(q.value)}});
 $('#qf').addEventListener('submit',e=>{e.preventDefault();send(q.value)});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)send(b.textContent)});
+// ---------- ropa del departamento
+const PRENDAS=[['Sudadera con cremallera',''],['Sudadera con capucha',''],['Sudadera cuello redondo','Sin capucha ni cremallera'],['Camiseta manga corta',''],['Polo manga corta','']];
+const TALLAS=['S','M','L','XL','XXL','XXXL'];
+let RES=null;
+$('#mx').innerHTML='<div class="r hd"><span style="text-align:left">Prenda</span>'+TALLAS.map(t=>`<span>${t}</span>`).join('')+'</div>'+
+PRENDAS.map(([p,d],i)=>`<div class="r"><div class="pn">${esc(p)}${d?`<small>${esc(d)}</small>`:''}</div>`+TALLAS.map(t=>`<label><span class="sz">${t}</span><input type="number" inputmode="numeric" min="0" max="20" placeholder="0" data-p="${i}" data-t="${t}" aria-label="${esc(p)}, talla ${t}"></label>`).join('')+'</div>').join('');
+try{$('#rnombre').value=localStorage.getItem('setmana-profe')||''}catch(e){}
+const rlineas=()=>[...document.querySelectorAll('#mx input')].map(i=>({prenda:PRENDAS[i.dataset.p][0],talla:i.dataset.t,cantidad:Math.max(0,Math.min(20,parseInt(i.value)||0))})).filter(l=>l.cantidad>0);
+function rcount(){document.querySelectorAll('#mx input').forEach(i=>i.classList.toggle('has',(parseInt(i.value)||0)>0));const n=rlineas().reduce((a,l)=>a+l.cantidad,0);$('#rcount').textContent=n?`${n} ${n===1?'prenda':'prendas'} en tu pedido`:'Aún no has elegido nada.'}
+$('#mx').addEventListener('input',rcount);
+$('#rf').addEventListener('submit',async e=>{e.preventDefault();const profesor=$('#rnombre').value.trim(),lineas=rlineas();
+if(profesor.length<3){toast('Pon tu nombre y apellidos.',true);$('#rnombre').focus();return}
+if(!lineas.length){toast('Escribe al menos una cantidad en alguna talla.',true);return}
+const b=$('#rgo');b.disabled=true;b.textContent='Enviando…';
+try{const r=await fetch(URL_ROPA,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profesor,lineas}),signal:AbortSignal.timeout(15000)});const d=await r.json().catch(()=>({}));
+if(r.ok&&d.ok){toast((d.mensaje||'Pedido guardado.')+(d.sustituye?' Sustituye al anterior.':''));try{localStorage.setItem('setmana-profe',profesor)}catch(e){}document.querySelectorAll('#mx input').forEach(i=>i.value='');rcount();ropaResumen()}
+else toast(d.mensaje||'No se ha podido guardar el pedido.',true)}
+catch(err){toast('No hay conexión con el servidor. Vuelve a intentarlo.',true)}
+b.disabled=false;b.textContent='Enviar pedido'});
+async function ropaResumen(){const el=$('#rres');
+try{const r=await fetch(URL_ROPA_RESUMEN,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;RES=await r.json()}catch(e){el.innerHTML='<p class="empty">No se ha podido cargar el pedido. Comprueba que el flujo de ropa está activo en n8n.</p>';return}
+const T=RES.tallas||TALLAS,M=RES.matriz||{},rows=(RES.prendas||[]).filter(p=>T.some(t=>M[p]?.[t]));
+$('#rlead').textContent=RES.total?`${RES.total} prendas de ${RES.profes.length} ${RES.profes.length===1?'profe':'profes'}.`:'Todavía no ha pedido nadie.';
+if(!rows.length){el.innerHTML='<p class="empty">Cuando alguien haga su pedido, aparecerá aquí sumado por prenda y talla.</p>';return}
+const col=t=>rows.reduce((a,p)=>a+(M[p][t]||0),0);
+el.innerHTML=`<div class="twrap"><table class="tot"><thead><tr><th>Prenda</th>${T.map(t=>`<th>${t}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
+rows.map(p=>`<tr><td>${esc(p)}</td>${T.map(t=>`<td class="${M[p][t]?'':'z'}">${M[p][t]||'·'}</td>`).join('')}<td class="s">${T.reduce((a,t)=>a+(M[p][t]||0),0)}</td></tr>`).join('')+
+`</tbody><tfoot><tr><td>Total</td>${T.map(t=>`<td>${col(t)||''}</td>`).join('')}<td>${RES.total}</td></tr></tfoot></table></div>`+
+`<div class="pf"><h3>Por profe</h3><ul class="pf">`+RES.profes.map(p=>`<li><b>${esc(p.profesor)}</b><time>${esc(p.fecha)}</time><span>${p.lineas.map(l=>esc(`${l.prenda} ${l.talla}${l.cantidad>1?' ×'+l.cantidad:''}`)).join(' · ')}</span></li>`).join('')+'</ul></div>'}
+async function copiar(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast(ok)}catch(_){toast('No se ha podido copiar.',true)}t.remove()}}
+$('#rcopy').addEventListener('click',()=>{if(!RES?.total)return toast('Todavía no hay nada que copiar.',true);copiar(RES.texto,'Pedido copiado. Pégalo en WhatsApp o en un correo.')});
+$('#rtsv').addEventListener('click',()=>{if(!RES?.total)return toast('Todavía no hay nada que copiar.',true);const T=RES.tallas;
+const a=[['Prenda',...T,'Total'].join('\t'),...RES.prendas.map(p=>[p,...T.map(t=>RES.matriz[p][t]||0),T.reduce((s,t)=>s+(RES.matriz[p][t]||0),0)].join('\t')),'','Profesor\tPrenda\tTalla\tCantidad',...RES.profes.flatMap(p=>p.lineas.map(l=>[p.profesor,l.prenda,l.talla,l.cantidad].join('\t')))];
+copiar(a.join('\n'),'Copiado. Pégalo en Excel o en Google Sheets.')});
 $('#toPlazas').href='plazas.html'+location.search;
 const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('.bar').offsetHeight+'px');hh();addEventListener('resize',hh);
 fromHash();
